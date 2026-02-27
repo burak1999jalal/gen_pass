@@ -1,0 +1,227 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Buraq Ultimate Pass 🔐</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --primary: #6366f1;
+            --accent: #10b981;
+            --text: #f8fafc;
+            --border: #334155;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0; padding: 0; overflow: hidden; height: 100vh;
+        }
+
+        /* نظام التلاشي */
+        .page {
+            position: absolute; width: 100%; height: 100%;
+            padding: 20px; box-sizing: border-box;
+            transition: opacity 0.5s ease;
+            overflow-y: auto; display: flex; flex-direction: column;
+        }
+
+        .hidden { opacity: 0; pointer-events: none; display: none !important; }
+
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            padding: 15px; border-radius: 20px; margin-bottom: 15px;
+        }
+
+        h2 { color: var(--primary); text-align: center; margin-top: 10px; }
+        label { display: block; margin-bottom: 8px; font-size: 13px; color: #94a3b8; }
+        
+        input, select {
+            width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+            background: #0f172a; color: white; outline: none; box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .grid-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .opt-item { background: #0f172a; padding: 10px; border-radius: 10px; display: flex; align-items: center; font-size: 12px; }
+        .opt-item input { width: auto; margin-left: 8px; }
+
+        .btn-main {
+            background: linear-gradient(45deg, var(--primary), #8b5cf6);
+            color: white; border: none; padding: 16px; border-radius: 15px;
+            font-size: 18px; font-weight: bold; cursor: pointer; width: 100%;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .pass-item {
+            background: var(--card); padding: 15px; border-radius: 15px; margin-bottom: 12px;
+            border-right: 4px solid var(--primary);
+        }
+        .pass-val {
+            font-family: monospace; font-size: 18px; color: var(--accent);
+            background: #00000044; padding: 10px; border-radius: 8px;
+            word-break: break-all; margin: 10px 0; display: block; text-align: left;
+        }
+        .copy-btn { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; }
+
+        .dev-footer { margin-top: auto; padding: 25px 0; text-align: center; }
+        .buraq-name {
+            font-weight: bold; font-size: 17px; color: var(--primary);
+            animation: buraqPulse 2.5s infinite alternate; display: inline-flex; align-items: center; gap: 10px;
+        }
+        @keyframes buraqPulse {
+            from { text-shadow: 0 0 5px var(--primary); opacity: 0.7; }
+            to { text-shadow: 0 0 20px var(--primary), 0 0 30px #fff; opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="page1" class="page">
+        <h2>Buraq Pass 🔐</h2>
+        
+        <div class="card">
+            <label>عنوان الحساب</label>
+            <input type="text" id="labelIn" placeholder="جيميل، منصة..">
+        </div>
+
+        <div class="card">
+            <label>إضافة كلمة سرية خاصة (اختياري)</label>
+            <input type="text" id="customWord" placeholder="كلمتك الخاصة هنا...">
+            <div style="margin-top:12px;">
+                <label>نوع الدمج</label>
+                <select id="mergeMode">
+                    <option value="full">دمج كاملة في النهاية</option>
+                    <option value="scramble">تقطيع وبعثرة (احترافي)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card grid-opts">
+            <div class="opt-item"><input type="checkbox" id="u" checked> A-Z</div>
+            <div class="opt-item"><input type="checkbox" id="l" checked> a-z</div>
+            <div class="opt-item"><input type="checkbox" id="n" checked> 0-9</div>
+            <div class="opt-item"><input type="checkbox" id="s" checked> رموز !@#</div>
+        </div>
+
+        <div style="padding: 10px;">
+            <label>العدد: <span id="cVal">3</span> | الطول: <span id="lVal">12</span></label>
+            <input type="range" id="countIn" min="1" max="15" value="3" oninput="document.getElementById('cVal').innerText=this.value">
+            <input type="range" id="lenIn" min="4" max="40" value="12" oninput="document.getElementById('lVal').innerText=this.value" style="margin-top:15px;">
+        </div>
+
+        <button class="btn-main" style="margin-top:15px;" onclick="generate()">توليد الآن ✨</button>
+    </div>
+
+    <div id="page2" class="page hidden">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <button onclick="navBack()" style="background:none; border:1px solid var(--border); color:white; padding:8px 15px; border-radius:10px;">🔙 رجوع</button>
+            <h3 style="margin:0;">النتائج</h3>
+        </div>
+
+        <div id="results-list"></div>
+
+        <div class="dev-footer">
+            <div class="buraq-name">
+                <span style="font-family:monospace">&lt;/&gt;</span>
+                Buraq jalal muhammed
+                <span style="font-family:monospace">//</span>
+            </div>
+        </div>
+    </div>
+
+<script>
+    function navBack() {
+        const p1 = document.getElementById('page1');
+        const p2 = document.getElementById('page2');
+        p2.style.opacity = '0';
+        setTimeout(() => {
+            p2.classList.add('hidden');
+            p1.classList.remove('hidden');
+            setTimeout(() => p1.style.opacity = '1', 50);
+        }, 450);
+    }
+
+    function generate() {
+        const custom = document.getElementById('customWord').value;
+        const mode = document.getElementById('mergeMode').value;
+        const count = document.getElementById('countIn').value;
+        const length = document.getElementById('lenIn').value;
+        const list = document.getElementById('results-list');
+        
+        let chars = "";
+        if(document.getElementById('u').checked) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if(document.getElementById('l').checked) chars += "abcdefghijklmnopqrstuvwxyz";
+        if(document.getElementById('n').checked) chars += "0123456789";
+        if(document.getElementById('s').checked) chars += "!@#$%^&*()_+";
+
+        if(!chars) return alert("اختر خياراً واحداً على الأقل!");
+
+        list.innerHTML = "";
+
+        for(let i=0; i<count; i++) {
+            let base = "";
+            for(let j=0; j<length; j++) base += chars.charAt(Math.floor(Math.random() * chars.length));
+
+            let finalPass = "";
+            if(custom) {
+                if(mode === 'full') {
+                    finalPass = base + custom;
+                } else {
+                    let combined = (base + custom).split('');
+                    for (let k = combined.length - 1; k > 0; k--) {
+                        const r = Math.floor(Math.random() * (k + 1));
+                        [combined[k], combined[r]] = [combined[r], combined[k]];
+                    }
+                    finalPass = combined.join('');
+                }
+            } else {
+                finalPass = base;
+            }
+
+            const item = document.createElement('div');
+            item.className = 'pass-item';
+            item.innerHTML = `
+                <span class="pass-val" id="pw-${i}">${finalPass}</span>
+                <button class="copy-btn" onclick="copyText('${finalPass}', this)">نسخ الكلمة</button>
+            `;
+            list.appendChild(item);
+        }
+
+        const p1 = document.getElementById('page1');
+        const p2 = document.getElementById('page2');
+        p1.style.opacity = '0';
+        setTimeout(() => {
+            p1.classList.add('hidden');
+            p2.classList.remove('hidden');
+            setTimeout(() => p2.style.opacity = '1', 50);
+        }, 450);
+    }
+
+    // وظيفة النسخ الاحترافية لجميع الهواتف
+    function copyText(text, btn) {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        textArea.setSelectionRange(0, 99999); // للهواتف
+        try {
+            document.execCommand('copy');
+            const oldText = btn.innerText;
+            btn.innerText = "تم النسخ بنجاح ✅";
+            btn.style.background = "var(--accent)";
+            setTimeout(() => {
+                btn.innerText = oldText;
+                btn.style.background = "var(--primary)";
+            }, 1500);
+        } catch (err) {
+            alert('عذراً، لم نتمكن من النسخ تلقائياً');
+        }
+        document.body.removeChild(textArea);
+    }
+</script>
+</body>
+</html>
